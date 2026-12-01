@@ -4,6 +4,16 @@ namespace Aoc;
 
 class Runner {
     public function run(int $year, int $day, string $type = 'test'): void {
+        if ($year < 2015) {
+            throw new \InvalidArgumentException('Year must be 2015 or later.');
+        }
+        if ($day < 1 || $day > 25) {
+            throw new \InvalidArgumentException('Day must be between 1 and 25.');
+        }
+        if (!preg_match('/^[A-Za-z0-9_-]+$/', $type)) {
+            throw new \InvalidArgumentException('Input name may only contain letters, numbers, underscores, and hyphens.');
+        }
+
         $day = str_pad($day, 2, '0', STR_PAD_LEFT);
         $directory = dirname(__DIR__) . "/$year/$day";
         $solutionFile = "$directory/Solution.php";
@@ -19,8 +29,8 @@ class Runner {
 
         require_once $solutionFile;
 
-        if (!class_exists($class)) {
-            throw new \RuntimeException("Class not found: $class");
+        if (!class_exists($class, false)) {
+            throw new \RuntimeException("Class not found: $class in $solutionFile");
         }
 
         $solution = new $class();

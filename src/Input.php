@@ -2,17 +2,27 @@
 Namespace Aoc;
 
 class Input {
-    public String $rawfile;
+    public string $rawfile;
 
-    function __construct(String $file) {
-        $this->rawfile = file_get_contents($file);
+    public function __construct(string $file) {
+        $contents = file_get_contents($file);
+        if ($contents === false) {
+            throw new \RuntimeException("Unable to read input file: $file");
+        }
+
+        $this->rawfile = $contents;
     }
 
-    function getLines(String $delimiter = "\n") {
-        return explode($delimiter, $this->rawfile);
+    public function getLines(string $delimiter = "\n"): array {
+        $lines = explode($delimiter, str_replace("\r\n", "\n", $this->rawfile));
+        if (end($lines) === '') {
+            array_pop($lines);
+        }
+
+        return $lines;
     }
 
-    function get2dArraySplitByChar(String $char = ' ') {
+    public function get2dArraySplitByChar(string $char = ' '): array {
         $lines = [];
         foreach($this->getLines() as $line){
             if(trim($line) === '') continue;
@@ -22,7 +32,7 @@ class Input {
         return $lines;
     }
 
-    function transpose($input) {
+    public function transpose(array $input): array {
         return array_map(null, ...$input);
     }
 }
